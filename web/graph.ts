@@ -9,13 +9,14 @@
  *
  * Why a separate file: drawing only; index.ts gives the points.
  */
-import { DM_GREEN, DM_YELLOW, DM_RED, DM_RED_OFF } from '../../src/views/xtm/lib/dot-name';
+import { DM_GREEN, DM_YELLOW, DM_RED } from '../../src/views/xtm/lib/dot-name';
 import type { Point } from './explorer';
 
 /** The bottom and the top of the scale, in LUFS. Why: the speech and programme range of a broadcast flow. */
 const LO = -60, HI = 0;
 /** The grid and its numbers: the screen's red at 35 % and 70 %. Why: faint lines that do not hide the curves. */
-const GRID = DM_RED_OFF.replace(/[\d.]+\)$/, '0.35)'), GRID_TEXT = DM_RED_OFF.replace(/[\d.]+\)$/, '0.7)');
+// the grid in the dots' red, faint (its own: the screens' unlit dots went neutral, 2026-12-12)
+const GRID = 'rgba(255, 59, 47, 0.35)', GRID_TEXT = 'rgba(255, 59, 47, 0.7)';
 
 /**
  * Draws `points` (oldest first, `max` = 5 minutes) on `cv`, at the canvas's shown size.
