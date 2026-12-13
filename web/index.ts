@@ -278,7 +278,9 @@ export class MxlExplorerView {
       this.bars = new Pod22Rack8(host, 8, true);
     }
     const peaks = audio ? f!.peak_dbfs.map((p) => (p === null ? -120 : p)) : [];
-    this.bars?.render(peaks.length ? { peak: peaks, rms: peaks } : null);
+    // the bar is the sample peak, its peak mark the true peak (dBTP, XTM#116) when the Tap gives it
+    const tps = audio && f!.tp_dbtp ? f!.tp_dbtp.map((p, i) => (p === null ? peaks[i] ?? -120 : p)) : peaks;
+    this.bars?.render(peaks.length ? { peak: tps, rms: peaks } : null);
     const ms = audio && f!.metering.source;
     setDotName(this.el.querySelector('[data-mxe-m]'), `M ${ms ? lu(f!.momentary_lufs) : '--'}`, 8, ms && f!.momentary_lufs !== null ? 'green' : 'red');
     setDotName(this.el.querySelector('[data-mxe-s]'), `S ${ms ? lu(f!.short_term_lufs) : '--'}`, 8, ms && f!.short_term_lufs !== null ? 'yellow' : 'red');

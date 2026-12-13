@@ -46,6 +46,8 @@ export interface FlowDetail extends Flow {
   domain: string; description: string;
   metering: { source: 'ring' | 'gstreamer' | null; running_s?: number; frames?: number; error: string };
   peak_dbfs: (number | null)[];
+  /** True peak (BS.1770-4 Annex 2, 4x oversampled) of each channel, dBTP (XTM#116); absent from an older Tap. */
+  tp_dbtp?: (number | null)[];
   momentary_lufs: number | null;
   short_term_lufs: number | null;
   history: { every_ms: number; max: number; next: number; from: number; points: Point[] };
