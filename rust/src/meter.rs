@@ -34,6 +34,8 @@ const TICK: Duration = Duration::from_millis(50);
 struct Level {
     loud: Loudness,
     peaks: Vec<f32>,
+    /// true peaks of the last interval (XTM#116)
+    tps: Vec<f32>,
     momentary: Option<f64>,
     short_term: Option<f64>,
     history: VecDeque<[Option<f32>; 2]>,
@@ -91,6 +93,7 @@ pub fn ask(key: &str, def: &FlowDef, domain_dir: &Path) -> Result<Arc<Meter>, St
         level: Mutex::new(Level {
             loud: Loudness::new(def.rate.unwrap_or(48000.0), def.channels.max(1)),
             peaks: vec![0.0; def.channels.max(1)],
+            tps: vec![0.0; def.channels.max(1)],
             momentary: None,
             short_term: None,
             history: VecDeque::with_capacity(HISTORY),
@@ -130,7 +133,7 @@ fn round1(v: Option<f64>) -> Option<f32> {
 }
 
 impl Meter {
-    /// The meter's readout: peaks, M, S, and the history after point `since` (all of it when `since` is None).
+    /// The meter's readout: peaks (sample peak dBFS and true peak dBTP), M, S, and the history after point `since` (all of it when `since` is None).
     ///
     /// Why: the face asks only for the points it does not have, so a 250 ms poll stays small.
     pub fn readout(&self, since: Option<u64>) -> Value {
@@ -150,6 +153,7 @@ impl Meter {
                 "error": l.error,
             },
             "peak_dbfs": l.peaks.iter().map(|p| dbfs(*p)).collect::<Vec<_>>(),
+            "tp_dbtp": l.tps.iter().map(|p| dbfs(*p)).collect::<Vec<_>>(),
             "momentary_lufs": round1(l.momentary),
             "short_term_lufs": round1(l.short_term),
             "history": {"every_ms": EVERY_MS, "max": HISTORY, "next": l.pushed, "from": first + from as u64, "points": points},
@@ -169,6 +173,7 @@ impl Meter {
     fn publish(&self) {
         let mut l = lock(&self.level);
         l.peaks = l.loud.take_peaks();
+        l.tps = l.loud.take_true_peaks();
         l.momentary = l.loud.momentary();
         l.short_term = l.loud.short_term();
         let p = [round1(l.momentary), round1(l.short_term)];

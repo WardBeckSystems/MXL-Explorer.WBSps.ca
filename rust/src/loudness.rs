@@ -112,6 +112,9 @@ pub struct Loudness {
     blocks: VecDeque<f64>,
     /// sample peak of each channel since the last `take_peaks`
     peaks: Vec<f32>,
+    /// true peak interpolator and true peak of each channel since the last `take_true_peaks` (XTM#116)
+    tp: Vec<crate::truepeak::TruePeak>,
+    tps: Vec<f32>,
 }
 
 impl Loudness {
@@ -128,6 +131,8 @@ impl Loudness {
             acc_n: 0,
             blocks: VecDeque::with_capacity(SHORT_BLOCKS + 1),
             peaks: vec![0.0; channels],
+            tp: vec![crate::truepeak::TruePeak::new(); channels],
+            tps: vec![0.0; channels],
         }
     }
 
@@ -144,6 +149,10 @@ impl Loudness {
                 let a = x.abs();
                 if a > self.peaks[c] {
                     self.peaks[c] = a;
+                }
+                let t = self.tp[c].step(x);
+                if t > self.tps[c] {
+                    self.tps[c] = t;
                 }
                 let w = self.weights[c];
                 if w == 0.0 {
@@ -189,6 +198,15 @@ impl Loudness {
     pub fn take_peaks(&mut self) -> Vec<f32> {
         let p = self.peaks.clone();
         self.peaks.iter_mut().for_each(|v| *v = 0.0);
+        p
+    }
+
+    /// The true peak (BS.1770-4 Annex 2, 4× oversampled) of each channel since the last call, and a new start.
+    ///
+    /// Why: XTM#116: the FLOW module's bars can show dBTP beside the sample peak.
+    pub fn take_true_peaks(&mut self) -> Vec<f32> {
+        let p = self.tps.clone();
+        self.tps.iter_mut().for_each(|v| *v = 0.0);
         p
     }
 }

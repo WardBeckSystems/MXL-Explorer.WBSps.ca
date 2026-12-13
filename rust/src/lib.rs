@@ -18,6 +18,7 @@ pub mod loudness;
 mod meter;
 mod plugin;
 pub mod scan;
+pub mod truepeak;
 pub use plugin::plug;
 
 use scan::{Domain, Scanner};
