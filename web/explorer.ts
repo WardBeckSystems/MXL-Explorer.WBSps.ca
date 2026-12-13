@@ -7,9 +7,10 @@
  * while the rack shows ("lazy off screen"). The Tap meters a flow only while this file asks for it.
  */
 import { ShownTimer } from '../../src/modules/visible-loop';
+import { tapBase } from '../../src/core/tap-base';
 
 /** The Tap's address. Why: the Tap serves /api/mxl/explorer on this machine. */
-const DAEMON = 'http://localhost:8467';
+const DAEMON = tapBase();
 
 /** One flow as GET /api/mxl/explorer gives it. Why: the FLOWS module draws a row from it. */
 export interface Flow {
