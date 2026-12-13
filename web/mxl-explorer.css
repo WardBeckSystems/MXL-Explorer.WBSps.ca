@@ -27,10 +27,8 @@
 .mxe-fields div { display: flex; justify-content: space-between; gap: 6px; }
 .mxe-fields b { color: #ff3b2f; font-weight: 600; }
 .mxe-fields span { overflow: hidden; text-overflow: ellipsis; }
-.mxe-name .dm-name { max-width: none; }
 .mxe-meter { display: flex; }
 .mxe-meter .mxe-bars { height: auto; min-height: 52px; flex: 1; }
 .mxe-ms { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.mxe-ms .dm-name { max-width: none; }
 .mxe-graphgrp { flex: 1 1 0; min-height: 70px; display: flex; }
 .mxe-graph { flex: 1; width: 100%; min-height: 60px; background: #0a0606; border-radius: 3px; display: block; }
