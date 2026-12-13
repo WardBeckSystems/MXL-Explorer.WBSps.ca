@@ -1,0 +1,9 @@
+{
+  "views": [
+    {"view": "mxlexplorer", "minModules": 3, "selectors": {".mxe-domains": 1, ".mxe-flows": 1, ".mxe-flow": 1}}
+  ],
+  "rust": {"crates": ["wbs-mxl-explorer"]},
+  "api": [
+    {"path": "/api/mxl/explorer", "keys": ["base", "gst", "domains"]}
+  ]
+}

@@ -1,0 +1,17 @@
+[package]
+name = "wbs-mxl-explorer"
+description = "MXL DOMAIN EXPLORER: every MXL domain on this machine and every flow in it, with its state, its write rate and its loudness (WBS rings read directly, official MXL flows through GStreamer mxlsrc)"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+
+[dependencies]
+libc.workspace = true
+serde_json.workspace = true
+wbs-common.workspace = true
+wbs-log.workspace = true
+wbs-plugin.workspace = true
+
+[build-dependencies]
+wbs-plugin-build.workspace = true
