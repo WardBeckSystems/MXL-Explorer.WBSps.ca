@@ -144,7 +144,7 @@ GET /api/mxl/explorer/flow?domain=<id>&flow=<id>[&since=<n>]
 - `rust/src/scan.rs` (`Scanner`) lists the domains and flows below any folder. It reads only; it changes no flow.
 - `web/graph.ts` (`drawGraph`) draws the 5-minute graph on any canvas.
 
-`module.json` also holds the card of the **MXL67** transmitters (OUTPUTS → TRANSMITTERS). Their face is in the XTM
+`module.json` also holds the card of the **X67** transmitters (OUTPUTS → TRANSMITTERS). Their face is in the XTM
 (`src/views/data-stream-view.ts`), which has no module repo of its own for them.
 
 ## Files

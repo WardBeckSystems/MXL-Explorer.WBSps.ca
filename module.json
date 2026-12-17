@@ -54,7 +54,7 @@
       ]
     },
     {
-      "model": "MXL67",
+      "model": "X67",
       "name": "MXL Transmitter",
       "does": "FOUR MXL FLOWS, EACH OUT AS AES67",
       "view": "mxl",

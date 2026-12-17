@@ -27,8 +27,9 @@
 .mxe-fields div { display: flex; justify-content: space-between; gap: 6px; }
 .mxe-fields b { color: #ff3b2f; font-weight: 600; }
 .mxe-fields span { overflow: hidden; text-overflow: ellipsis; }
-.mxe-meter { display: flex; }
+/* a column: the title is the group's first flex item, and in a row it takes the width of the bars or the graph */
+.mxe-meter { display: flex; flex-direction: column; }
 .mxe-meter .mxe-bars { height: auto; min-height: 52px; flex: 1; }
 .mxe-ms { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.mxe-graphgrp { flex: 1 1 0; min-height: 70px; display: flex; }
+.mxe-graphgrp { flex: 1 1 0; min-height: 76px; display: flex; flex-direction: column; }
 .mxe-graph { flex: 1; width: 100%; min-height: 60px; background: #0a0606; border-radius: 3px; display: block; }
