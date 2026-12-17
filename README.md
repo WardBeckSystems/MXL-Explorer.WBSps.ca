@@ -3,9 +3,9 @@
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
-| **X700 MXL Domains** | EACH MXL DOMAIN ON THIS MACHINE | [#mxlexplorer](https://xtm.wbsps.ca/#mxlexplorer) | new module | [wbs-mxl-explorer](https://github.com/WardBeckSystems/MXL-Explorer.WBSps.ca/tree/main/rust/src) |
-| **X700 MXL Flows** | EACH FLOW OF THE OPEN DOMAIN | [#mxlexplorer](https://xtm.wbsps.ca/#mxlexplorer) | new module | [wbs-mxl-explorer](https://github.com/WardBeckSystems/MXL-Explorer.WBSps.ca/tree/main/rust/src) |
-| **X700 MXL Flow** | STATE, PEAKS AND LOUDNESS OF ONE FLOW | [#mxlexplorer](https://xtm.wbsps.ca/#mxlexplorer) | new module | [wbs-mxl-explorer](https://github.com/WardBeckSystems/MXL-Explorer.WBSps.ca/tree/main/rust/src) |
+| **X700 MXL Domains** | EACH MXL DOMAIN ON THIS MACHINE | [#mxlexplorer](https://xtm.wbsps.ca/#mxlexplorer) | new module | [wbs-mxl-explorer](https://github.com/WardBeckSystems/X700-MXL-Explorer.WBSps.ca/tree/main/rust/src) |
+| **X700 MXL Flows** | EACH FLOW OF THE OPEN DOMAIN | [#mxlexplorer](https://xtm.wbsps.ca/#mxlexplorer) | new module | [wbs-mxl-explorer](https://github.com/WardBeckSystems/X700-MXL-Explorer.WBSps.ca/tree/main/rust/src) |
+| **X700 MXL Flow** | STATE, PEAKS AND LOUDNESS OF ONE FLOW | [#mxlexplorer](https://xtm.wbsps.ca/#mxlexplorer) | new module | [wbs-mxl-explorer](https://github.com/WardBeckSystems/X700-MXL-Explorer.WBSps.ca/tree/main/rust/src) |
 | **X67 MXL Transmitter** | FOUR MXL FLOWS, EACH OUT AS AES67 | [#mxl](https://xtm.wbsps.ca/#mxl) | new module | [wbs-aes67](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/tree/main/apps/aes67/src) |
 <!-- /made:top -->
 
@@ -272,7 +272,7 @@ GET /api/mxl/explorer/flow?domain=<id>&flow=<id>[&since=<n>]
 <!-- made:hooks -->
 ### DSP and engine
 
-Crate [`wbs-mxl-explorer`](https://github.com/WardBeckSystems/MXL-Explorer.WBSps.ca/tree/main/rust/src)
+Crate [`wbs-mxl-explorer`](https://github.com/WardBeckSystems/X700-MXL-Explorer.WBSps.ca/tree/main/rust/src)
 
 <details>
 <summary>39 public items</summary>

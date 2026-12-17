@@ -8,7 +8,7 @@
       "view": "mxlexplorer",
       "archive": null,
       "from": null,
-      "core": { "repo": "WardBeckSystems/MXL-Explorer.WBSps.ca", "path": "rust/src", "crate": "wbs-mxl-explorer" },
+      "core": { "repo": "WardBeckSystems/X700-MXL-Explorer.WBSps.ca", "path": "rust/src", "crate": "wbs-mxl-explorer" },
       "engine": { "plugin": "mxl-explorer", "device": "explorer" },
       "io": { "in": "data", "out": "none" },
       "guide": [
@@ -25,7 +25,7 @@
       "view": "mxlexplorer",
       "archive": null,
       "from": null,
-      "core": { "repo": "WardBeckSystems/MXL-Explorer.WBSps.ca", "path": "rust/src", "crate": "wbs-mxl-explorer" },
+      "core": { "repo": "WardBeckSystems/X700-MXL-Explorer.WBSps.ca", "path": "rust/src", "crate": "wbs-mxl-explorer" },
       "engine": { "plugin": "mxl-explorer", "device": "explorer" },
       "io": { "in": "data", "out": "none" },
       "guide": [
@@ -43,7 +43,7 @@
       "view": "mxlexplorer",
       "archive": null,
       "from": null,
-      "core": { "repo": "WardBeckSystems/MXL-Explorer.WBSps.ca", "path": "rust/src", "crate": "wbs-mxl-explorer" },
+      "core": { "repo": "WardBeckSystems/X700-MXL-Explorer.WBSps.ca", "path": "rust/src", "crate": "wbs-mxl-explorer" },
       "engine": { "plugin": "mxl-explorer", "device": "explorer" },
       "io": { "in": "audio", "out": "none" },
       "guide": [
