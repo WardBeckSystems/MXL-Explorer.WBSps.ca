@@ -52,7 +52,7 @@ Alarms (yellow dot matrix):
 - **NO EXPLORER**: the Tap answers, but has no `/api/mxl/explorer` (a build without this plugin).
 - **NO GSTREAMER** or **NO MXLSRC**: an official MXL domain exists, and GStreamer or its `mxlsrc` element is
   missing. The WBS flows still meter.
-- On FLOW: the meter's fault (for example `GStreamer stopped: …`, or `4 flows are metered already`).
+- On FLOW: the meter's fault (for example `GStreamer stopped: …`, or `16 flows are metered already`).
 
 ## The two flow formats
 
@@ -109,7 +109,7 @@ ITU-R BS.1770 (`rust/src/loudness.rs`):
 
 - The scan runs at most once a second, and only while a `GET /api/mxl/explorer` comes.
 - A meter starts on the first `GET /api/mxl/explorer/flow` of its flow and stops 5 s after the last one.
-- Max. 4 flows are metered at the same time.
+- Max. 16 flows are metered at the same time, 4 of them official ones.
 - The history holds 5 minutes (1500 points, one each 200 ms).
 - The face polls the list each 1 s and the picked flow each 250 ms, only while the rack shows.
 
