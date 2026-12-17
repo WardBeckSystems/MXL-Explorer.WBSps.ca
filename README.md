@@ -135,6 +135,8 @@ GET /api/mxl/explorer/flow?domain=<id>&flow=<id>[&since=<n>]
 - `since=<n>` gives only the history points after point `n` (`next` of the last reply). `from` is the number of the
   first point sent.
 - A flow that is not audio is listed but not metered (`metering.error`).
+- The second GET is a read of the flow. A flow of the Tap that nothing has read has no ring yet. The GET gives it
+  one.
 - Both are `GET` only. An unknown domain or flow gives 404 `{error}`.
 
 ## Reuse it

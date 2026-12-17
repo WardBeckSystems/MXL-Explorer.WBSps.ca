@@ -11,6 +11,7 @@ libc.workspace = true
 serde_json.workspace = true
 wbs-common.workspace = true
 wbs-log.workspace = true
+wbs-mxl.workspace = true
 wbs-plugin.workspace = true
 
 [build-dependencies]

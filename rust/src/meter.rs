@@ -75,8 +75,13 @@ fn registry() -> &'static Mutex<HashMap<String, Arc<Meter>>> {
 pub fn ask(key: &str, def: &FlowDef, domain_dir: &Path) -> Result<Arc<Meter>, String> {
     let mut r = lock(registry());
     if let Some(m) = r.get(key) {
-        *lock(&m.asked) = Instant::now();
-        return Ok(m.clone());
+        if m.def == *def {
+            *lock(&m.asked) = Instant::now();
+            return Ok(m.clone());
+        }
+        // The writer made the flow again with another format (a mixer whose input became wider): the old meter ends.
+        m.stop.store(true, Ordering::Relaxed);
+        r.remove(key);
     }
     if !def.is_audio() {
         return Err(format!("{} is not audio: it is listed only", def.media_type));
@@ -106,7 +111,11 @@ pub fn ask(key: &str, def: &FlowDef, domain_dir: &Path) -> Result<Arc<Meter>, St
     let (m2, k2) = (m.clone(), key.to_string());
     let spawned = std::thread::Builder::new().name("mxl-explorer-meter".into()).spawn(move || {
         run(&m2);
-        lock(registry()).remove(&k2);
+        let mut r = lock(registry());
+        // (not the meter that came after this one, see `ask`)
+        if r.get(&k2).is_some_and(|m| Arc::ptr_eq(m, &m2)) {
+            r.remove(&k2);
+        }
     });
     if let Err(e) = spawned {
         r.remove(key);
@@ -237,9 +246,12 @@ fn run_ring(m: &Arc<Meter>) {
     let d = &m.def;
     let len = d.buffer_length;
     let rate = d.rate.unwrap_or(48000.0) as usize;
-    let mut file = match std::fs::File::open(d.dir.join("ring.data")) {
-        Ok(f) if len > 0 => f,
-        Ok(_) => return m.set_error("the flow has no ring length"),
+    if len == 0 {
+        return m.set_error("the flow has no ring length");
+    }
+    let open = || std::fs::File::open(d.dir.join("ring.data"));
+    let mut file = match open() {
+        Ok(f) => f,
         Err(e) => return m.set_error(&format!("ring.data: {e}")),
     };
     let mut last: Option<usize> = None;
@@ -265,9 +277,27 @@ fn run_ring(m: &Arc<Meter>) {
         if Instant::now() >= next_pub {
             m.publish();
             next_pub = next_tick(next_pub);
+            // The writer made the flow again: its ring is a new file, and the open one is deleted.
+            if let (Ok(new), Ok(old)) = (open(), file.metadata()) {
+                if !new.metadata().is_ok_and(|n| same_file(&n, &old)) {
+                    (file, last) = (new, None);
+                }
+            }
         }
         std::thread::sleep(TICK);
     }
+}
+
+/// Gives true when both are the same file. Why: a flow that its writer made again has a new `ring.data`.
+#[cfg(unix)]
+fn same_file(a: &std::fs::Metadata, b: &std::fs::Metadata) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    (a.dev(), a.ino()) == (b.dev(), b.ino())
+}
+/// Gives true when both are the same file, as well as the file times tell it. Why: see the Unix one.
+#[cfg(not(unix))]
+fn same_file(a: &std::fs::Metadata, b: &std::fs::Metadata) -> bool {
+    a.created().ok() == b.created().ok()
 }
 
 /// The time of the next history point: 200 ms on, or now when the thread fell behind by more than 1 s.
