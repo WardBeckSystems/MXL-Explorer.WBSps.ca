@@ -95,10 +95,52 @@ pub fn explorer(query: &str) -> Value {
     json!({"base": base().display().to_string(), "gst": gst::describe(), "domains": domains})
 }
 
+/// Finds flow `id` of domain `dom` in the scan: its definition, the domain's folder, and its state.
+///
+/// Why: `flow` looks again when its want gave the flow a ring. Errors: no such domain or flow.
+fn listed(dom: &str, id: &str) -> Result<(scan::FlowDef, PathBuf, Value), String> {
+    let mut s = state().lock().unwrap_or_else(|e| e.into_inner());
+    fresh(&mut s);
+    let Some(di) = s.domains.iter().position(|d| d.id == dom || d.aliases.iter().any(|a| a == dom)) else {
+        return Err(format!("no domain {dom}"));
+    };
+    let d = &s.domains[di];
+    let Some(fi) = d.flows.iter().position(|f| f.id == id) else { return Err(format!("no flow {id} in {dom}")) };
+    let mut v = s.flows[di][fi].clone();
+    v["domain"] = json!(d.id);
+    v["description"] = json!(d.flows[fi].description);
+    Ok((d.flows[fi].clone(), d.path.clone(), v))
+}
+
+/// Wants the ring of flow `id`: a flow of this process gets it now (gives true), a flow of another process of the Tap
+/// gets it soon (the finder asks its writer). Gives false also for a flow of another domain and for an unknown flow.
+///
+/// Why: a flow has no ring until something reads it, and the scan sees only the rings.
+fn want(dom: &str, id: &str) -> bool {
+    let own = wbs_mxl::registered_flows().into_iter().find(|f| f.flow_id == id).or_else(|| wbs_mxl::engine().flow(id));
+    match own {
+        Some(f) if f.domain_id == dom => {
+            f.birth();
+            // the next look scans again, not after a second
+            state().lock().unwrap_or_else(|e| e.into_inner()).at = None;
+            f.is_born()
+        }
+        Some(_) => false,
+        None => {
+            let _ = wbs_mxl::engine().external_flow(id);
+            false
+        }
+    }
+}
+
 /// GET /api/mxl/explorer/flow?domain=&flow=[&since=]: the flow's state and its meter's readout.
 ///
 /// Why: the FLOW module shows the picked flow. The GET starts the flow's meter, and the meter stops 5 s after the
 /// last GET. Errors: no such domain or flow (the face shows them as a dot alarm).
+///
+/// A flow that the scan does not find can be one that has no ring yet (wbs_mxl birth.rs: nobody has read it). This GET
+/// reads it, so it is the flow's first want (`want`): a module's output that nothing else takes has a meter too
+/// (XTM.WBSps.ca#165: the OUT meter of a board stayed SILENT).
 pub fn flow(query: &str) -> Result<Value, String> {
     let q = |k| wbs_plugin::reply::qs_first(query, k).unwrap_or_default();
     let (dom, id) = (q("domain"), q("flow"));
@@ -106,18 +148,9 @@ pub fn flow(query: &str) -> Result<Value, String> {
         return Err("domain and flow are needed".into());
     }
     let since = wbs_plugin::reply::qs_first(query, "since").and_then(|s| s.parse::<u64>().ok());
-    let (def, dir, mut v) = {
-        let mut s = state().lock().unwrap_or_else(|e| e.into_inner());
-        fresh(&mut s);
-        let Some(di) = s.domains.iter().position(|d| d.id == dom || d.aliases.contains(&dom)) else {
-            return Err(format!("no domain {dom}"));
-        };
-        let d = &s.domains[di];
-        let Some(fi) = d.flows.iter().position(|f| f.id == id) else { return Err(format!("no flow {id} in {dom}")) };
-        let mut v = s.flows[di][fi].clone();
-        v["domain"] = json!(d.id);
-        v["description"] = json!(d.flows[fi].description);
-        (d.flows[fi].clone(), d.path.clone(), v)
+    let (def, dir, mut v) = match listed(&dom, &id) {
+        Err(_) if want(&dom, &id) => listed(&dom, &id)?,
+        found => found?,
     };
     let key = format!("{}/{}", dir.display(), def.id);
     match meter::ask(&key, &def, &dir) {
@@ -144,6 +177,73 @@ pub fn metered() -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
+    use serde_json::{json, Value};
+    use std::sync::Arc;
+    use wbs_mxl::MxlFlow;
+
+    /// Asks for the meter of `id` until it gives a peak or 3 s are over. Why: the meter thread needs its first pass.
+    fn peaks(dom: &str, id: &str) -> Value {
+        for _ in 0..30 {
+            let p = super::flow(&format!("domain={dom}&flow={id}")).map(|v| v["peak_dbfs"].clone()).unwrap_or(Value::Null);
+            if p.as_array().is_some_and(|a| a.iter().any(|x| !x.is_null())) {
+                return p;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(100));
+        }
+        Value::Null
+    }
+
+    /// A module's output that nobody has read yet has no ring: the meter's GET is its first want. And the same flow made
+    /// again with more channels gets a new meter, not the old one's (XTM.WBSps.ca#165).
+    #[test]
+    fn a_meter_wakes_a_flow_that_nobody_reads() {
+        let base = super::base().display().to_string();
+        let play = |ch: usize| {
+            let f = Arc::new(MxlFlow::new_unborn(&base, "dom-want", "wbs-want-out", "OUT", 48000, ch, 48000, 256, "rack"));
+            f.set_clock_locked(false);
+            wbs_mxl::register_flow(f.clone());
+            let (f2, on) = (f.clone(), Arc::new(std::sync::atomic::AtomicBool::new(true)));
+            let on2 = on.clone();
+            let t = std::thread::spawn(move || {
+                while on2.load(std::sync::atomic::Ordering::Relaxed) {
+                    wbs_mxl::write_planar(&f2, &vec![vec![0.1; 480]; ch]);
+                    std::thread::sleep(std::time::Duration::from_millis(10));
+                }
+            });
+            (f, on, t)
+        };
+        let stop = |(f, on, t): (Arc<MxlFlow>, Arc<std::sync::atomic::AtomicBool>, std::thread::JoinHandle<()>)| {
+            on.store(false, std::sync::atomic::Ordering::Relaxed);
+            let _ = t.join();
+            wbs_mxl::unregister_flow(&f.flow_id);
+            f.close();
+        };
+        let one = play(1);
+        assert!(!one.0.is_born(), "nobody reads it");
+        // the domain is there as soon as one flow of it has a ring; a Tap always has its timecode
+        let ltc = MxlFlow::new(&base, "dom-want", "wbs-ltc-test", "LTC", 48000, 1, 4800, 256, "ltc");
+        ltc.birth();
+        assert!(super::flow("domain=dom-want&flow=wbs-no-such-flow").is_err(), "an unknown flow stays unknown");
+        assert_eq!(peaks("dom-want", "wbs-want-out"), json!([-20.0]));
+        stop(one);
+        let two = play(2);
+        assert_eq!(peaks_of(2), json!([-20.0, -20.0]));
+        stop(two);
+    }
+
+    /// The peaks once the meter has `n` channels. Why: the first answers can still be of the flow before.
+    fn peaks_of(n: usize) -> Value {
+        let mut p = Value::Null;
+        for _ in 0..10 {
+            p = peaks("dom-want", "wbs-want-out");
+            if p.as_array().is_some_and(|a| a.len() == n && a.iter().all(|x| !x.is_null())) {
+                break;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(200));
+        }
+        p
+    }
+
     /// Prints GET /api/mxl/explorer of this machine (`WBS_SHM_BASE=/dev/shm/mxl cargo test -p
     /// wbs-mxl-explorer -- --ignored --nocapture`; a test has its own rings without it).
     ///

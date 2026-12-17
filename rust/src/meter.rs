@@ -2,7 +2,7 @@
 //! The flow meters: peak and loudness of the flows that someone looks at.
 //!
 //! * A meter starts on the first GET of its flow and stops 5 s after the last GET ("lazy off screen").
-//! * Max. `MAX_METERS` flows are metered at the same time.
+//! * Max. `MAX_METERS` flows are metered at the same time, and of them max. `MAX_GST` official ones.
 //! * A WBS flow is read from its ring (`ring.data`, planar Float32) each 50 ms.
 //! * An official flow is read through GStreamer (gst.rs): a child process gives F32LE interleaved on its stdout.
 //! * Each 200 ms the meter keeps the peaks and M / S; the history holds 5 minutes (1500 points).
@@ -19,8 +19,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
-/// Most flows metered at the same time. Why: each meter is a thread (and a child process for an official flow).
-pub const MAX_METERS: usize = 4;
+/// Most flows metered at the same time. Why: each meter is a thread. The IN and OUT meters of a module's circuit board
+/// are two, and one board after the other on two pages found the four of before taken (XTM.WBSps.ca#165).
+pub const MAX_METERS: usize = 16;
+/// Most official flows metered at the same time. Why: each of these is a child process too.
+pub const MAX_GST: usize = 4;
 /// A meter stops this long after its last GET. Why: a flow that nobody looks at is not read.
 pub const IDLE: Duration = Duration::from_secs(5);
 /// Interval of the history and of the peaks, in ms. Why: the face polls at 250 ms; 200 ms keeps each poll new.
@@ -71,18 +74,26 @@ fn registry() -> &'static Mutex<HashMap<String, Arc<Meter>>> {
 /// Gives the meter of `def` (in `domain_dir`), and starts it on the first call.
 ///
 /// Why: GET /api/mxl/explorer/flow calls it each poll; the call also keeps the meter running.
-/// Errors: the flow is not audio, or `MAX_METERS` meters run already.
+/// Errors: the flow is not audio, or `MAX_METERS` meters (`MAX_GST` for an official flow) run already.
 pub fn ask(key: &str, def: &FlowDef, domain_dir: &Path) -> Result<Arc<Meter>, String> {
     let mut r = lock(registry());
     if let Some(m) = r.get(key) {
-        *lock(&m.asked) = Instant::now();
-        return Ok(m.clone());
+        if m.def == *def {
+            *lock(&m.asked) = Instant::now();
+            return Ok(m.clone());
+        }
+        // The writer made the flow again with another format (a mixer whose input became wider): the old meter ends.
+        m.stop.store(true, Ordering::Relaxed);
+        r.remove(key);
     }
     if !def.is_audio() {
         return Err(format!("{} is not audio: it is listed only", def.media_type));
     }
-    if r.len() >= MAX_METERS {
-        return Err(format!("{MAX_METERS} flows are metered already: close one, or wait 5 s"));
+    let gst = r.values().filter(|m| matches!(m.def.format, Format::Mxl)).count();
+    for (full, max) in [(r.len() >= MAX_METERS, MAX_METERS), (matches!(def.format, Format::Mxl) && gst >= MAX_GST, MAX_GST)] {
+        if full {
+            return Err(format!("{max} flows are metered already: close one, or wait 5 s"));
+        }
     }
     let m = Arc::new(Meter {
         def: def.clone(),
@@ -106,7 +117,11 @@ pub fn ask(key: &str, def: &FlowDef, domain_dir: &Path) -> Result<Arc<Meter>, St
     let (m2, k2) = (m.clone(), key.to_string());
     let spawned = std::thread::Builder::new().name("mxl-explorer-meter".into()).spawn(move || {
         run(&m2);
-        lock(registry()).remove(&k2);
+        let mut r = lock(registry());
+        // (not the meter that came after this one, see `ask`)
+        if r.get(&k2).is_some_and(|m| Arc::ptr_eq(m, &m2)) {
+            r.remove(&k2);
+        }
     });
     if let Err(e) = spawned {
         r.remove(key);
@@ -237,9 +252,12 @@ fn run_ring(m: &Arc<Meter>) {
     let d = &m.def;
     let len = d.buffer_length;
     let rate = d.rate.unwrap_or(48000.0) as usize;
-    let mut file = match std::fs::File::open(d.dir.join("ring.data")) {
-        Ok(f) if len > 0 => f,
-        Ok(_) => return m.set_error("the flow has no ring length"),
+    if len == 0 {
+        return m.set_error("the flow has no ring length");
+    }
+    let open = || std::fs::File::open(d.dir.join("ring.data"));
+    let mut file = match open() {
+        Ok(f) => f,
         Err(e) => return m.set_error(&format!("ring.data: {e}")),
     };
     let mut last: Option<usize> = None;
@@ -265,9 +283,27 @@ fn run_ring(m: &Arc<Meter>) {
         if Instant::now() >= next_pub {
             m.publish();
             next_pub = next_tick(next_pub);
+            // The writer made the flow again: its ring is a new file, and the open one is deleted.
+            if let (Ok(new), Ok(old)) = (open(), file.metadata()) {
+                if !new.metadata().is_ok_and(|n| same_file(&n, &old)) {
+                    (file, last) = (new, None);
+                }
+            }
         }
         std::thread::sleep(TICK);
     }
+}
+
+/// Gives true when both are the same file. Why: a flow that its writer made again has a new `ring.data`.
+#[cfg(unix)]
+fn same_file(a: &std::fs::Metadata, b: &std::fs::Metadata) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    (a.dev(), a.ino()) == (b.dev(), b.ino())
+}
+/// Gives true when both are the same file, as well as the file times tell it. Why: see the Unix one.
+#[cfg(not(unix))]
+fn same_file(a: &std::fs::Metadata, b: &std::fs::Metadata) -> bool {
+    a.created().ok() == b.created().ok()
 }
 
 /// The time of the next history point: 200 ms on, or now when the thread fell behind by more than 1 s.
