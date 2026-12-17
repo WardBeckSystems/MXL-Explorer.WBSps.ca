@@ -144,7 +144,8 @@ pub fn metered() -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    /// Prints GET /api/mxl/explorer of this machine (`cargo test -p wbs-mxl-explorer -- --ignored --nocapture`).
+    /// Prints GET /api/mxl/explorer of this machine (`WBS_SHM_BASE=/dev/shm/mxl cargo test -p
+    /// wbs-mxl-explorer -- --ignored --nocapture`; a test has its own rings without it).
     ///
     /// Why: a check against the live /dev/shm/mxl without the Tap; it only reads.
     #[test]
