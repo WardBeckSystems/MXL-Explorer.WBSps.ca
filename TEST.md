@@ -1,4 +1,4 @@
-# Test: MXL DOMAIN EXPLORER
+# Test: X700 MXL DOMAIN EXPLORER
 
 ## Automated test
 
@@ -13,7 +13,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 | Check | What it checks |
 |---|---|
 | `cargo test -p wbs-mxl-explorer` | The K-weighting: 997 Hz at 0 dBFS = −3.01 LUFS at 44.1, 48 and 96 kHz; 1 kHz at −20 dBFS = −23.0 LUFS; the windows fill before they read; the LFE is left out and the surrounds weigh 1.41. The official and WBS `flow_def.json`. A scan of a temporary base: the formats, the label, an alias, a folder that is not a flow, the state of each flow. The ring read that wraps, the de-interleave, the GStreamer pipeline, the hints. |
-| The XTM, headless, on MOIP → MXL EXPLORER | 3 modules: `.mxe-domains`, `.mxe-flows`, `.mxe-flow` |
+| The XTM, headless, on MOIP → MXL EXPLORER | 3 modules, each with the number X700: `.mxe-domains`, `.mxe-flows`, `.mxe-flow` |
 | `GET /api/mxl/explorer` (only when the Tap answers) | The keys `base`, `gst`, `domains` |
 
 These checks need no GStreamer.

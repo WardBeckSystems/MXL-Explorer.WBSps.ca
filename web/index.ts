@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The face of MXL DOMAIN EXPLORER (MOIP → MXL EXPLORER): each MXL domain on the Tap's machine, each flow in it, and
+ * The face of the X700 MXL DOMAIN EXPLORER (MOIP → MXL EXPLORER): each MXL domain on the Tap's machine, each flow in it, and
  * the picked flow's state and loudness.
  *
  * Why: the user asked for a domain explorer (user, 2026-12-12: "have a look at the MXL engine and be sure that there
@@ -61,7 +61,7 @@ const lu = (v: number | null): string => (v === null ? '--' : v.toFixed(1));
  * Why: the view draws the bay once. The lists are drawn again only when their rows change.
  */
 function bayHtml(): string {
-  const top = '<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span></span></div>';
+  const top = '<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>X700</span></div>';
   const pager = (k: string) => `<div class="mxe-pager">
       <button type="button" class="wbs-key" data-mxe-back="${k}" title="The page before">BACK</button>
       <span class="mxe-page" data-mxe-page="${k}"></span>

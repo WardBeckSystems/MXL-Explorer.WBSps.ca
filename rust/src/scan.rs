@@ -55,18 +55,25 @@ impl Format {
 /// What `flow_def.json` says about a flow. Fields mirror the definition file.
 #[derive(Clone, Debug, PartialEq)]
 pub struct FlowDef {
+    /// the flow's id (its folder's name when the file gives none)
     pub id: String,
+    /// the name that a person reads (the id when the file gives none)
     pub label: String,
+    /// the description (empty when the file gives none)
     pub description: String,
+    /// for example `audio/float32` or `video/v210`
     pub media_type: String,
     /// samples a second (audio) or grains a second (video)
     pub rate: Option<f64>,
+    /// audio channels (0 for video)
     pub channels: usize,
     /// WBS only: frames in each channel's ring
     pub buffer_length: usize,
     /// official only: the domain's label as the flow gives it
     pub domain_label: String,
+    /// who wrote it: WBS or the official SDK
     pub format: Format,
+    /// the flow's own folder
     pub dir: PathBuf,
 }
 
@@ -187,9 +194,13 @@ struct Track {
 /// One domain as found.
 #[derive(Clone, Debug)]
 pub struct Domain {
+    /// the domain's id (its folder's name)
     pub id: String,
+    /// the name that a person reads
     pub label: String,
+    /// the description (empty when no file gives one)
     pub description: String,
+    /// the domain's folder
     pub path: PathBuf,
     /// other names (symbolic links in the base) of this domain
     pub aliases: Vec<String>,

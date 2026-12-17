@@ -1,6 +1,6 @@
-# MXL DOMAIN EXPLORER: the MXL domains and flows on this machine
+# X700 MXL DOMAIN EXPLORER: the MXL domains and flows on this machine
 
-MXL-Explorer.WBSps.ca lists each MXL domain on the Tap's machine and each flow in it. It shows whether each flow
+The X700 lists each MXL domain on the Tap's machine and each flow in it. It shows whether each flow
 writes, the time since its last write, and the loudness of a picked flow.
 
 - The XTM shows it under **MOIP → MXL EXPLORER**.
@@ -11,11 +11,13 @@ writes, the time since its last write, and the loudness of a picked flow.
 The feature list follows a public domain explorer for MXL (github.com/jonasohland/mxl-domain-explorer). This repo
 holds none of its code. This explorer reads audio only (no video pictures).
 
+Each face carries the number X700, top right. The name at its foot tells them apart.
+
 | Module | What it does |
 |---|---|
-| **DOMAINS** | A row for each domain under the shared-memory base (Linux `/dev/shm/mxl`). |
-| **FLOWS** | A row for each flow of the open domain. |
-| **FLOW** | The picked flow: its fields, its peaks, its loudness and 5 minutes of history. |
+| **X700 DOMAINS** | A row for each domain under the shared-memory base (Linux `/dev/shm/mxl`). |
+| **X700 FLOWS** | A row for each flow of the open domain. |
+| **X700 FLOW** | The picked flow: its fields, its peaks, its loudness and 5 minutes of history. |
 
 ## Controls
 
@@ -135,6 +137,16 @@ GET /api/mxl/explorer/flow?domain=<id>&flow=<id>[&since=<n>]
 - A flow that is not audio is listed but not metered (`metering.error`).
 - Both are `GET` only. An unknown domain or flow gives 404 `{error}`.
 
+## Reuse it
+
+- `rust/src/loudness.rs` and `rust/src/truepeak.rs` need only the standard library. Give them planar samples from any
+  source; `rust/examples/use_it.rs` shows how.
+- `rust/src/scan.rs` (`Scanner`) lists the domains and flows below any folder. It reads only; it changes no flow.
+- `web/graph.ts` (`drawGraph`) draws the 5-minute graph on any canvas.
+
+`module.json` also holds the card of the **MXL67** transmitters (OUTPUTS → TRANSMITTERS). Their face is in the XTM
+(`src/views/data-stream-view.ts`), which has no module repo of its own for them.
+
 ## Files
 
 | File | Job |
@@ -145,11 +157,13 @@ GET /api/mxl/explorer/flow?domain=<id>&flow=<id>[&since=<n>]
 | `rust/src/loudness.rs` | BS.1770 K-weighting, momentary and short-term loudness, the peaks |
 | `rust/src/gst.rs` | Finds gst-launch-1.0, libmxl and mxlsrc; starts the reader child |
 | `rust/src/plugin.rs` | The plugin for the Tap host: the routes and the device |
+| `rust/examples/use_it.rs` | The loudness meter on its own, in some ten lines |
 | `rust/build.rs` | Writes the plugin's endpoint catalogue |
 | `web/index.ts` | The face: DOMAINS, FLOWS and FLOW, their clicks and their API hover |
 | `web/explorer.ts` | The face's state: the polls of the two GETs, the history |
 | `web/graph.ts` | The 5-minute graph of M and S |
 | `web/mxl-explorer.css` | The face's styles |
+| `module.json` | The cards: the number, the guide and the core code of each face |
 | `test/module-test.json` | The checks for `tools/module-test.mjs` (see [TEST.md](TEST.md)) |
 
 ## Licence

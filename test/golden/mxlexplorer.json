@@ -2,7 +2,7 @@
   "view": "mxlexplorer",
   "modules": [
     {
-      "model": "",
+      "model": "X700",
       "keys": 2,
       "lit": [],
       "dm": [
@@ -13,7 +13,7 @@
       ]
     },
     {
-      "model": "",
+      "model": "X700",
       "keys": 2,
       "lit": [],
       "dm": [
@@ -22,7 +22,7 @@
       ]
     },
     {
-      "model": "",
+      "model": "X700",
       "keys": 0,
       "lit": [],
       "dm": [

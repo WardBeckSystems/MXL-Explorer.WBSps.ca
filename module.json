@@ -1,0 +1,75 @@
+{
+  "modules": [
+    {
+      "model": "X700",
+      "name": "MXL Domains",
+      "foot": "DOMAINS",
+      "does": "EACH MXL DOMAIN ON THIS MACHINE",
+      "view": "mxlexplorer",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/MXL-Explorer.WBSps.ca", "path": "rust/src", "crate": "wbs-mxl-explorer" },
+      "engine": { "plugin": "mxl-explorer", "device": "explorer" },
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "PUSH NEXT to see more domains.",
+        "PICK a domain. Its name turns green.",
+        "WATCH its flows in the list beside it."
+      ]
+    },
+    {
+      "model": "X700",
+      "name": "MXL Flows",
+      "foot": "FLOWS",
+      "does": "EACH FLOW OF THE OPEN DOMAIN",
+      "view": "mxlexplorer",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/MXL-Explorer.WBSps.ca", "path": "rust/src", "crate": "wbs-mxl-explorer" },
+      "engine": { "plugin": "mxl-explorer", "device": "explorer" },
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "PICK a domain in the list before it.",
+        "PUSH NEXT to see more flows.",
+        "PICK a flow. Its name turns green.",
+        "WATCH its lamp. Green means the flow writes."
+      ]
+    },
+    {
+      "model": "X700",
+      "name": "MXL Flow",
+      "foot": "FLOW",
+      "does": "STATE, PEAKS AND LOUDNESS OF ONE FLOW",
+      "view": "mxlexplorer",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/MXL-Explorer.WBSps.ca", "path": "rust/src", "crate": "wbs-mxl-explorer" },
+      "engine": { "plugin": "mxl-explorer", "device": "explorer" },
+      "io": { "in": "audio", "out": "none" },
+      "guide": [
+        "PICK a flow in the list before it.",
+        "WATCH LAST WRITE. It stays small while live.",
+        "WATCH PEAK. Each channel has a bar.",
+        "WATCH M and S, the loudness in LUFS."
+      ]
+    },
+    {
+      "model": "MXL67",
+      "name": "MXL Transmitter",
+      "does": "FOUR MXL FLOWS, EACH OUT AS AES67",
+      "view": "mxl",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/Ward-Beck-Audio-Tap", "path": "apps/aes67/src", "crate": "wbs-aes67" },
+      "engine": { "plugin": "aes67", "device": "*" },
+      "io": { "in": "audio", "out": "audio" },
+      "guide": [
+        "WATCH the bars move with the sound.",
+        "PUSH the yellow screen to type a name.",
+        "PUSH the meter to open its keys.",
+        "PUSH TX to send the flow as AES67.",
+        "WATCH TX light. The flow is on air."
+      ]
+    }
+  ]
+}
