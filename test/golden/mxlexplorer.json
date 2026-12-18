@@ -6,7 +6,8 @@
       "keys": 2,
       "lit": [],
       "dm": [
-        "[\"NO TAP        \",0,0,1,\"#ffd21f\",\"rgba(255, 210, 31, 0.09)\",1.25,0.3]",
+        "[\"              \",0,0,1,\"#ffd21f\",\"rgba(255, 210, 31, 0.09)\",1.25,0.3]",
+        "[\"NO TAP - CLICK HERE TO DOWNLOAD THE LINUX TAP   NO TAP - CLICK HERE TO DOWNLOAD THE LINUX TAP\",0,0,1,\"#ffd21f\",\"transparent\",1.25,0.3]",
         "[\"              \",0,0,1,\"#ffd21f\",\"rgba(255, 210, 31, 0.09)\",1.25,0.3]",
         "1/1",
         "[\"1/1   \",0,0,1,\"#ff3b2f\",\"rgba(255, 255, 255, 0.055)\",1.25,0.3]"
